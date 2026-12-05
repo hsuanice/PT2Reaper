@@ -1,6 +1,6 @@
 --[[
 @description PT2Reaper - Pro Tools style editing, nudge, fades and QuickPunch for REAPER
-@version 26.1205.2016pre1
+@version 26.1205.2021pre1
 @author hsuanice
 @metapackage
 @provides
@@ -185,7 +185,7 @@
   [nomain] hsuanice_PT_Transport.lua
   [nomain] hsuanice_PT_Trim.lua
 @changelog
-  - Fix: the focused FX window no longer closes itself before the others (Background Helper keeps W from it while the modifiers are held).
+  - Fix: Background Helper recognises FX chain windows when the focus is reported a moment later.
   - Full history: Changelogs/ in the repository (https://github.com/hsuanice/PT2Reaper/tree/master/Changelogs)
 @about
   # PT2Reaper

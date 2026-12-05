@@ -2,6 +2,10 @@
 
 PT2Reaper package
 
+## 26.1205.2021pre1
+
+- Fix: Background Helper recognises FX chain windows when the focus is reported a moment later.
+
 ## 26.1205.2016pre1
 
 - Fix: the focused FX window no longer closes itself before the others (Background Helper keeps W from it while the modifiers are held).

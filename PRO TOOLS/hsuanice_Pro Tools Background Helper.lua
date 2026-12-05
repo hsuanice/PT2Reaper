@@ -1,10 +1,11 @@
 --[[
 @description hsuanice_Pro Tools Background Helper
-@version 26.1205.2016pre1
+@version 26.1205.2021pre1
 @author hsuanice
 @noindex
 @changelog
   - New: catches Hide All Floating Windows (Command+Option+Control+W) while an FX window has the keyboard focus.
+  - Fix: FX chain windows are recognised also when REAPER reports the focused FX a moment after the click (looked up again every 0.1 s).
   - Fix: the focused FX window no longer closes itself first: W is kept from it while Command+Option+Control are held over it, and everything toggles together.
   - Fix: also when the key closes the focused FX window at once (it is remembered for 0.5 s), and floating plug-in windows are recognised by their window, parent or title.
   - Fix: no second toggle right after the windows come back (the shortcut's own run is seen up to 0.5 s back; only a real FX window in front counts).
@@ -137,6 +138,7 @@ end
 local main = r.GetMainHwnd()
 local last_fg, last_fx, was_down, pending, beat = nil, nil, false, nil, 0
 local left_fx, left_at = nil, 0 -- the FX window that was in front until just now
+local looked = 0                -- last time the focused FX was looked up
 
 -- W is kept from the FX window while Command+Option+Control are held over it, so the FX window
 -- does not close itself; released as soon as the modifiers are up or another window is in front
@@ -159,13 +161,18 @@ local function loop()
   local now = r.time_precise()
   if now - beat > 0.5 then r.SetExtState(NS, 'helper_hb', string.format('%.3f', now), false); beat = now end
 
-  -- which FX window has the focus (looked up only when the foreground window changes)
+  -- which FX window has the focus: looked up when the foreground window changes, and again
+  -- every 0.1 s while it is not the main window (REAPER reports the focused FX a moment later)
   local fg = r.JS_Window_GetForeground()
   if fg ~= last_fg then
     -- the key closes the focused FX window at once: remember it for a moment
     if last_fx then left_fx, left_at = last_fx, now end
     last_fg = fg
     last_fx = (fg and fg ~= main) and focused_fx(fg) or nil
+    looked = now
+  elseif fg and fg ~= main and now - looked > 0.1 and not intercepting then
+    last_fx = focused_fx(fg)
+    looked = now
   end
 
   local mods = r.JS_Mouse_GetState(MODS) == WANT
