@@ -2,6 +2,10 @@
 
 PT2Reaper package
 
+## 26.1205.2016pre1
+
+- Fix: the focused FX window no longer closes itself before the others (Background Helper keeps W from it while the modifiers are held).
+
 ## 26.1205.2005pre1
 
 - Fix: Background Helper toggles all windows also when the key closes the focused FX window at once.

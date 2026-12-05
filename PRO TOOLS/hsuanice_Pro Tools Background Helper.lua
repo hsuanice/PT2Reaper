@@ -1,10 +1,11 @@
 --[[
 @description hsuanice_Pro Tools Background Helper
-@version 26.1205.2005pre1
+@version 26.1205.2016pre1
 @author hsuanice
 @noindex
 @changelog
   - New: catches Hide All Floating Windows (Command+Option+Control+W) while an FX window has the keyboard focus.
+  - Fix: the focused FX window no longer closes itself first: W is kept from it while Command+Option+Control are held over it, and everything toggles together.
   - Fix: also when the key closes the focused FX window at once (it is remembered for 0.5 s), and floating plug-in windows are recognised by their window, parent or title.
   - Fix: no second toggle right after the windows come back (the shortcut's own run is seen up to 0.5 s back; only a real FX window in front counts).
   - Full history: Changelogs/ in the repository (https://github.com/hsuanice/PT2Reaper/tree/master/Changelogs)
@@ -15,6 +16,8 @@
   closes that FX window and the REAPER shortcut does not run. This helper sees the key there
   and runs Hide All Floating Windows with that FX window counted as open, so every press
   toggles all floating windows wherever the focus is.
+  While Command+Option+Control are held over an FX window, the W key is kept from it (only W,
+  only then), so the FX window does not close itself before the others.
 
   Started by Hide All Floating Windows; it also adds itself to Scripts/__startup.lua (a
   marked block) so it runs at every REAPER start. Run this action again to stop it: it takes
@@ -135,6 +138,15 @@ local main = r.GetMainHwnd()
 local last_fg, last_fx, was_down, pending, beat = nil, nil, false, nil, 0
 local left_fx, left_at = nil, 0 -- the FX window that was in front until just now
 
+-- W is kept from the FX window while Command+Option+Control are held over it, so the FX window
+-- does not close itself; released as soon as the modifiers are up or another window is in front
+local intercepting = false
+local function set_intercept(on)
+  if on == intercepting or not r.JS_VKeys_Intercept then return end
+  r.JS_VKeys_Intercept(VK_W, on and 1 or -1)
+  intercepting = on
+end
+
 local function run_hide(entry)
   PT2R_EXTRA_OPEN = { entry }
   PT2R_HIDE_CMD = r.AddRemoveReaScript(true, 0, HIDE, false)
@@ -156,11 +168,24 @@ local function loop()
     last_fx = (fg and fg ~= main) and focused_fx(fg) or nil
   end
 
+  local mods = r.JS_Mouse_GetState(MODS) == WANT
+  local was_intercepting = intercepting
+  set_intercept(mods and last_fx ~= nil)
+
   -- the key went to an FX window: run the toggle unless the shortcut itself ran
   local keys = r.JS_VKeys_GetState(-2) -- held, pressed in the last 2 s
-  local down = keys and keys:byte(VK_W) ~= 0 and r.JS_Mouse_GetState(MODS) == WANT
+  local down = keys and keys:byte(VK_W) ~= 0 and mods
   local fx_now = last_fx or (left_fx and now - left_at < 0.5 and left_fx) or nil
-  if down and not was_down and fx_now then pending = { entry = fx_now, at = now } end
+  if down and not was_down and fx_now then
+    if was_intercepting then
+      -- W never reached any window (no shortcut, the FX window stays open): toggle now
+      set_intercept(false)
+      run_hide(fx_now)
+      last_fg, last_fx, left_fx = nil, nil, nil
+    else
+      pending = { entry = fx_now, at = now }
+    end
+  end
   was_down = down
   if pending and now - pending.at > 0.15 then
     local ran = tonumber(r.GetExtState(NS, 'last_run'))
@@ -173,6 +198,7 @@ local function loop()
 end
 
 r.atexit(function()
+  set_intercept(false)
   r.SetExtState(NS, 'helper_hb', '', false)
   r.SetExtState(NS, 'helper_exit', string.format('%.3f', r.time_precise()), false)
   if cmd and cmd ~= 0 then r.SetToggleCommandState(sec, cmd, 0); r.RefreshToolbar2(sec, cmd) end
