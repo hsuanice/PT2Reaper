@@ -2,6 +2,10 @@
 
 PT2Reaper package
 
+## 26.1205.1956pre1
+
+- Debug: temporary window toggle log (pre-release only).
+
 ## 26.1205.1954pre1
 
 - Fix: Hide All Floating Windows toggles floating REAPER windows (Region/Marker Manager, Actions...).

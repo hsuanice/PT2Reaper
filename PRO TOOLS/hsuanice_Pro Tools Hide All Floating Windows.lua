@@ -1,6 +1,6 @@
 --[[
 @description hsuanice_Pro Tools Hide All Floating Windows
-@version 26.1205.1954pre1
+@version 26.1205.1956pre1
 @author hsuanice
 @noindex
 @changelog
@@ -11,6 +11,7 @@
   - New: every floating window is toggled (script windows too), except the mixer and the video window.
   - New: works while an FX window has the keyboard focus (the Pro Tools Background Helper catches the key there).
   - Fix: floating REAPER windows (Region/Marker Manager, Actions...) are toggled: a floating window is told from a docked one by being a top-level window (on macOS its parent is the main window).
+  - Debug: temporary log in <REAPER resource path>/PT2Reaper_windows_debug.log (pre-release only).
   - Full history: Changelogs/ in the repository (https://github.com/hsuanice/PT2Reaper/tree/master/Changelogs)
 @about
   Replicates Pro Tools: **Hide All Floating Windows**
@@ -43,6 +44,12 @@ local NS, KEY = 'hsuanice_PT_Windows', 'hidden'
 local REC = 0x1000000 -- input FX index offset (master track: monitoring FX)
 local DIR = debug.getinfo(1, 'S').source:match('^@(.*[/\\])') or ''
 local HELPER = DIR .. 'hsuanice_Pro Tools Background Helper.lua'
+
+-- TEMPORARY debug log (pre-release): <REAPER resource path>/PT2Reaper_windows_debug.log
+local function dlog(msg)
+  local f = io.open(r.GetResourcePath() .. '/PT2Reaper_windows_debug.log', 'a')
+  if f then f:write(string.format('%.3f ', r.time_precise()), msg, '\n'); f:close() end
+end
 
 -- set by the Background Helper when it runs this toggle (the key went to an FX window)
 local extra, from_helper = PT2R_EXTRA_OPEN, PT2R_HIDE_CMD
@@ -235,6 +242,7 @@ else
   end
 end
 r.PreventUIRefresh(-1)
+dlog(string.format('HideAll by=%s -> %s open=%d remembered=%d 41077=%d', from_helper and 'helper' or 'shortcut', now_hidden and 'HIDE' or 'SHOW', #open, #hidden, r.GetToggleCommandState(41077)))
 if #hidden > 0 then
   r.SetExtState(NS, KEY, table.concat(hidden, ';'), false) -- ';': no line breaks in ExtState
 else
@@ -265,10 +273,17 @@ if now_hidden then
   r.defer(function() end) -- no undo point (window only)
 else
   local cycles = 0
+  local t0 = r.time_precise()
   local function wait()
     cycles = cycles + 1
-    if cycles < 3 then return r.defer(wait) end
-    refocus()
+    if cycles == 3 then refocus(); dlog('HideAll SHOW +3 cycles: open=' .. #open_now()) end
+    -- debug: watch the shown windows for 2 s
+    local dt = r.time_precise() - t0
+    if cycles > 3 and math.floor(dt / 0.25) ~= math.floor((dt - 0.04) / 0.25) then
+      dlog(string.format('HideAll SHOW +%.2fs: open=%d fg="%s"', dt, #open_now(),
+        r.JS_Window_GetForeground and (r.JS_Window_GetTitle(r.JS_Window_GetForeground()) or '') or '?'))
+    end
+    if dt < 2 then return r.defer(wait) end
   end
   r.defer(wait)
 end
