@@ -1,6 +1,6 @@
 --[[
 @description PT2Reaper - Pro Tools style editing, nudge, fades and QuickPunch for REAPER
-@version 26.1119.1341pre1
+@version 26.1205.1226
 @author hsuanice
 @metapackage
 @provides
@@ -175,7 +175,7 @@
   [nomain] hsuanice_PT_Transport.lua
   [nomain] hsuanice_PT_Trim.lua
 @changelog
-  - Zoom To Show All / Horizontal Zoom to Show All, Fit Track Size To Window, Toggle Auto Input Monitor Mode (first release).
+  - Release: Fit Track Size To Window, Toggle Auto Input Monitor Mode (tested in REAPER and Pro Tools).
   - Full history: Changelogs/ in the repository (https://github.com/hsuanice/PT2Reaper/tree/master/Changelogs)
 @about
   # PT2Reaper

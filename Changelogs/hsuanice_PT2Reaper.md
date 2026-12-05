@@ -2,6 +2,10 @@
 
 PT2Reaper package
 
+## 26.1205.1226
+
+- Release: Fit Track Size To Window, Toggle Auto Input Monitor Mode (tested in REAPER and Pro Tools).
+
 ## 26.1119.1341pre1
 
 - Zoom To Show All / Horizontal Zoom to Show All, Fit Track Size To Window, Toggle Auto Input Monitor Mode (first release).

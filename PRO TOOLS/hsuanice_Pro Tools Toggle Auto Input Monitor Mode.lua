@@ -1,10 +1,10 @@
 --[[
 @description hsuanice_Pro Tools Toggle Auto Input Monitor Mode
-@version 26.1119.1341pre1
+@version 26.1205.1226
 @author hsuanice
 @noindex
 @changelog
-  - Record-armed tracks switch between Auto Input (REAPER: auto / tape style) and Input Only monitoring.
+  - Release: record-armed tracks switch between Auto Input and Input Only monitoring (tested in REAPER and Pro Tools).
   - Full history: Changelogs/ in the repository (https://github.com/hsuanice/PT2Reaper/tree/master/Changelogs)
 @about
   Replicates Pro Tools: **Toggle Auto Input Monitor Mode**

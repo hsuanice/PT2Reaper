@@ -1,10 +1,10 @@
 --[[
 @description hsuanice_Pro Tools Fit Track Size To Window
-@version 26.1119.1341pre1
+@version 26.1205.1226
 @author hsuanice
 @noindex
 @changelog
-  - The tracks of the Edit Selection fill the arrange view vertically; not a toggle.
+  - Release: the tracks of the Edit Selection fill the arrange view vertically; not a toggle (tested in REAPER and Pro Tools).
   - Full history: Changelogs/ in the repository (https://github.com/hsuanice/PT2Reaper/tree/master/Changelogs)
 @about
   Replicates Pro Tools: **Fit Track Size To Window**
