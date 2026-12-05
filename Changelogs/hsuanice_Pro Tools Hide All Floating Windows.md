@@ -2,6 +2,13 @@
 
 hsuanice_Pro Tools Hide All Floating Windows
 
+## 26.1205.1903pre1
+
+- Fix: own toggle that looks at the windows really open on every press (REAPER's "Toggle show all floating windows" could close only one window right after showing them again).
+- Fix: every hidden window is remembered (not only the last one), so toggling never loses windows.
+- Fix: windows in a docker (docked in the main window or in a floating docker) are never touched.
+- Fix: after showing the windows again, the keyboard focus goes back to the main window, so the next press is not caught by the last FX window opened.
+
 ## 26.1205.1858pre1
 
 - Fix: own toggle that looks at the windows really open on every press (REAPER's "Toggle show all floating windows" could close only one window right after showing them again).

@@ -1,12 +1,13 @@
 --[[
 @description hsuanice_Pro Tools Hide All Floating Windows
-@version 26.1205.1858pre1
+@version 26.1205.1903pre1
 @author hsuanice
 @noindex
 @changelog
   - Fix: own toggle that looks at the windows really open on every press (REAPER's "Toggle show all floating windows" could close only one window right after showing them again).
   - Fix: every hidden window is remembered (not only the last one), so toggling never loses windows.
   - Fix: windows in a docker (docked in the main window or in a floating docker) are never touched.
+  - Fix: after showing the windows again, the keyboard focus goes back to the main window, so the next press is not caught by the last FX window opened.
   - Full history: Changelogs/ in the repository (https://github.com/hsuanice/PT2Reaper/tree/master/Changelogs)
 @about
   Replicates Pro Tools: **Hide All Floating Windows**
@@ -22,6 +23,8 @@
   windows (in any docker) are never touched (the Pro Tools Mix and Edit windows are not floating windows).
   Without js_ReaScriptAPI only the FX windows are hidden (floating and docked windows cannot
   be told apart). The toolbar button is lit while windows are hidden.
+  After showing the windows again the keyboard focus goes back to the main window: a focused
+  FX window takes the key itself (it closes only itself and this script does not run).
 
   - Tags : Window, FX
   Built with AI: written with Claude Code (Anthropic); designed and tested by hsuanice.
@@ -160,4 +163,23 @@ end
 r.PreventUIRefresh(-1)
 local _, _, _, cmd = r.get_action_context()
 if cmd and cmd ~= 0 then r.SetToggleCommandState(0, cmd, now_hidden and 1 or 0); r.RefreshToolbar2(0, cmd) end
-r.defer(function() end) -- no undo point (window only)
+
+-- give the keyboard focus back to the main window once the FX windows have opened
+local function refocus()
+  local main = r.GetMainHwnd()
+  if r.JS_Window_SetForeground then r.JS_Window_SetForeground(main) end
+  local tv = r.JS_Window_FindChildByID and r.JS_Window_FindChildByID(main, 1000)
+  if tv and r.JS_Window_SetFocus then r.JS_Window_SetFocus(tv) end
+  r.SetCursorContext(1, nil) -- arrange
+end
+if now_hidden then
+  r.defer(function() end) -- no undo point (window only)
+else
+  local cycles = 0
+  local function wait()
+    cycles = cycles + 1
+    if cycles < 3 then return r.defer(wait) end
+    refocus()
+  end
+  r.defer(wait)
+end
