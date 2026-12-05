@@ -1,12 +1,11 @@
 --[[
 @description hsuanice_Pro Tools Background Helper
-@version 26.1205.1956pre1
+@version 26.1205.2000pre1
 @author hsuanice
 @noindex
 @changelog
   - New: catches Hide All Floating Windows (Command+Option+Control+W) while an FX window has the keyboard focus.
   - Fix: no second toggle right after the windows come back (the shortcut's own run is seen up to 0.5 s back; only a real FX window in front counts).
-  - Debug: temporary log in <REAPER resource path>/PT2Reaper_windows_debug.log (pre-release only).
   - Full history: Changelogs/ in the repository (https://github.com/hsuanice/PT2Reaper/tree/master/Changelogs)
 @about
   Background helper of PT2Reaper (a light defer script, no window).
@@ -40,11 +39,6 @@ local VK_W = 0x57
 local MODS = 4 | 8 | 16 | 32 -- JS_Mouse_GetState: Cmd, Shift, Option, Control (macOS)
 local WANT = 4 | 16 | 32     -- Command+Option+Control
 
--- TEMPORARY debug log (pre-release): <REAPER resource path>/PT2Reaper_windows_debug.log
-local function dlog(msg)
-  local f = io.open(r.GetResourcePath() .. '/PT2Reaper_windows_debug.log', 'a')
-  if f then f:write(string.format('%.3f ', r.time_precise()), msg, '\n'); f:close() end
-end
 
 if not (r.JS_VKeys_GetState and r.JS_Window_GetForeground) then return end
 -- run again while running: REAPER ends the running one (atexit) and starts this one, no dialog
@@ -145,19 +139,16 @@ local function loop()
   if fg ~= last_fg then
     last_fg = fg
     last_fx = (fg and fg ~= main) and focused_fx(fg) or nil
-    dlog('Helper fg="' .. (fg and r.JS_Window_GetTitle(fg) or 'nil') .. '" fx=' .. tostring(last_fx))
   end
 
   -- the key went to an FX window: run the toggle unless the shortcut itself ran
   local keys = r.JS_VKeys_GetState(-2) -- held, pressed in the last 2 s
   local down = keys and keys:byte(VK_W) ~= 0 and r.JS_Mouse_GetState(MODS) == WANT
-  if down ~= was_down then dlog('Helper key ' .. (down and 'DOWN' or 'up') .. ' fx=' .. tostring(last_fx)) end
   if down and not was_down and last_fx then pending = { entry = last_fx, at = now } end
   was_down = down
   if pending and now - pending.at > 0.15 then
     local ran = tonumber(r.GetExtState(NS, 'last_run'))
     -- the shortcut ran around this press (before the helper saw the key, or just after)
-    dlog(string.format('Helper pending: last_run=%s pressed=%.3f -> %s', tostring(ran), pending.at, (ran and ran >= pending.at - 0.5) and 'skip (shortcut ran)' or 'RUN'))
     if not (ran and ran >= pending.at - 0.5) then run_hide(pending.entry) end
     pending = nil
     last_fg, last_fx = nil, nil
