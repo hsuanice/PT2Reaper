@@ -2,6 +2,10 @@
 
 PT2Reaper package
 
+## 26.1205.1954pre1
+
+- Fix: Hide All Floating Windows toggles floating REAPER windows (Region/Marker Manager, Actions...).
+
 ## 26.1205.1950pre1
 
 - Fix: Background Helper no longer hides the windows again right after showing them.

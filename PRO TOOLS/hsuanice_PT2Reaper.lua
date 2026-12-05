@@ -1,6 +1,6 @@
 --[[
 @description PT2Reaper - Pro Tools style editing, nudge, fades and QuickPunch for REAPER
-@version 26.1205.1950pre1
+@version 26.1205.1954pre1
 @author hsuanice
 @metapackage
 @provides
@@ -185,7 +185,7 @@
   [nomain] hsuanice_PT_Transport.lua
   [nomain] hsuanice_PT_Trim.lua
 @changelog
-  - Fix: Background Helper no longer hides the windows again right after showing them.
+  - Fix: Hide All Floating Windows toggles floating REAPER windows (Region/Marker Manager, Actions...).
   - Full history: Changelogs/ in the repository (https://github.com/hsuanice/PT2Reaper/tree/master/Changelogs)
 @about
   # PT2Reaper

@@ -1,6 +1,6 @@
 --[[
 @description hsuanice_Pro Tools Hide All Floating Windows
-@version 26.1205.1920pre1
+@version 26.1205.1954pre1
 @author hsuanice
 @noindex
 @changelog
@@ -10,6 +10,7 @@
   - Fix: after showing the windows again, the keyboard focus goes back to the main window.
   - New: every floating window is toggled (script windows too), except the mixer and the video window.
   - New: works while an FX window has the keyboard focus (the Pro Tools Background Helper catches the key there).
+  - Fix: floating REAPER windows (Region/Marker Manager, Actions...) are toggled: a floating window is told from a docked one by being a top-level window (on macOS its parent is the main window).
   - Full history: Changelogs/ in the repository (https://github.com/hsuanice/PT2Reaper/tree/master/Changelogs)
 @about
   Replicates Pro Tools: **Hide All Floating Windows**
@@ -75,17 +76,28 @@ local function each_take(fn)
   end
 end
 
-local JS = r.JS_Window_Find and r.JS_Window_GetParent and r.JS_Window_ListAllTop and true
+local JS = r.JS_Window_Find and r.JS_Window_ListAllTop and r.JS_Window_AddressFromHandle and true
 
--- a window in a docker, or a floating docker holding docked windows
-local function in_docker(hwnd)
-  if r.DockIsChildOfDock(hwnd) ~= -1 then return true end
-  local main, p, n = r.GetMainHwnd(), r.JS_Window_GetParent(hwnd), 0
-  while p and n < 20 do -- a docker or the main window above it = docked
-    if p == main or r.DockIsChildOfDock(p) ~= -1 then return true end
-    p, n = r.JS_Window_GetParent(p), n + 1
+-- the top-level windows (floating windows; docked ones live inside the main window or a
+-- docker and are never top-level). On macOS a floating window's parent is the main window.
+local TOP
+local function top_list()
+  local t = {}
+  local ok, list = r.JS_Window_ListAllTop()
+  if ok and list then
+    for a in list:gmatch('[^,]+') do
+      local addr = tonumber(a)
+      if addr then t[#t + 1] = addr end
+    end
   end
-  return false
+  return t
+end
+local function is_top(hwnd)
+  if not TOP then
+    TOP = {}
+    for _, a in ipairs(top_list()) do TOP[a] = true end
+  end
+  return TOP[r.JS_Window_AddressFromHandle(hwnd)] == true
 end
 local function is_docker(hwnd)
   local ok, list = r.JS_Window_ListAllChild(hwnd)
@@ -97,28 +109,25 @@ local function is_docker(hwnd)
   return false
 end
 
--- a free floating native window: visible, in no docker. In doubt: docked (never touched).
+-- a free floating native window: visible, top-level, not a docker. In doubt: never touched.
 local function floating(title)
   if not JS then return false end
   local hwnd = r.JS_Window_Find(title, true)
   if not hwnd or not r.JS_Window_IsVisible(hwnd) then return false end
-  return not in_docker(hwnd)
+  return is_top(hwnd) and r.DockIsChildOfDock(hwnd) == -1 and not is_docker(hwnd)
 end
 
 -- other visible top-level windows (after the FX and REAPER windows are hidden)
 local function other_windows(add)
   if not JS then return end
   local main = r.GetMainHwnd()
-  local ok, list = r.JS_Window_ListAllTop()
-  if not ok or not list then return end
-  for a in list:gmatch('[^,]+') do
-    local addr = tonumber(a)
-    local h = addr and r.JS_Window_HandleFromAddress(addr)
+  for _, addr in ipairs(top_list()) do
+    local h = r.JS_Window_HandleFromAddress(addr)
     if h and h ~= main and r.JS_Window_IsVisible(h) then
       local title = r.JS_Window_GetTitle(h) or ''
       local _, w, hh = r.JS_Window_GetClientSize(h)
       if title ~= '' and not KEEP[title] and (w or 0) > 0 and (hh or 0) > 0
-        and not in_docker(h) and not is_docker(h) then
+        and r.DockIsChildOfDock(h) == -1 and not is_docker(h) then
         add('W', string.format('%.0f', addr), 0)
       end
     end
