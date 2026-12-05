@@ -2,6 +2,10 @@
 
 PT2Reaper package
 
+## 26.1205.1227pre1
+
+- Zoom To Show All also resets the waveform zoom (Pro Tools); Horizontal Zoom to Show All keeps it.
+
 ## 26.1205.1226
 
 - Release: Fit Track Size To Window, Toggle Auto Input Monitor Mode (tested in REAPER and Pro Tools).
