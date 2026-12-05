@@ -1,6 +1,6 @@
 --[[
 @description hsuanice_Pro Tools Hide All Floating Windows
-@version 26.1205.2000pre1
+@version 26.1205.2003pre1
 @author hsuanice
 @noindex
 @changelog
@@ -32,6 +32,8 @@
   script does not run). The Pro Tools Background Helper (started by this script, and at every
   REAPER start after that) catches the key there and runs this toggle with that window too.
   Needs js_ReaScriptAPI for everything except the FX windows.
+  If REAPER ever asks "terminate all instances of this script, or launch a new instance?"
+  (older REAPER versions), choose New instance and tick "Remember my answer".
 
   - Tags : Window, FX
   Built with AI: written with Claude Code (Anthropic); designed and tested by hsuanice.

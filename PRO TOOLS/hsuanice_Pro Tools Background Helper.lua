@@ -1,6 +1,6 @@
 --[[
 @description hsuanice_Pro Tools Background Helper
-@version 26.1205.2000pre1
+@version 26.1205.2003pre1
 @author hsuanice
 @noindex
 @changelog
@@ -20,6 +20,8 @@
   itself out of __startup.lua and Hide All no longer starts it (run it by hand to turn it on
   again). Each cycle it only reads the keyboard and the focused window.
   Needs js_ReaScriptAPI.
+  If REAPER ever asks "terminate all instances of this script, or launch a new instance?"
+  (older REAPER versions), choose New instance and tick "Remember my answer".
 
   - Tags : Window, FX
   Built with AI: written with Claude Code (Anthropic); designed and tested by hsuanice.

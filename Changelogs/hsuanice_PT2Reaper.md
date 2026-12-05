@@ -2,6 +2,10 @@
 
 PT2Reaper package
 
+## 26.1205.2003pre1
+
+- Docs: what to answer if REAPER asks about script instances.
+
 ## 26.1205.2000pre1
 
 - Fix: no task control dialog when Hide All Floating Windows is pressed again quickly; debug log removed.
