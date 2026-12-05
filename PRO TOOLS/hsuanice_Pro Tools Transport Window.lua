@@ -1,10 +1,10 @@
 --[[
 @description hsuanice_Pro Tools Transport Window
-@version 26.1205.1535pre1
+@version 26.1205.1850
 @author hsuanice
 @noindex
 @changelog
-  - New: shows or hides the transport (REAPER action 40259).
+  - Release: shows or hides the transport (REAPER action 40259) (tested in REAPER and Pro Tools).
   - Full history: Changelogs/ in the repository (https://github.com/hsuanice/PT2Reaper/tree/master/Changelogs)
 @about
   Replicates Pro Tools: **Transport Window**

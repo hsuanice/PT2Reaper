@@ -1,10 +1,10 @@
 --[[
 @description hsuanice_Pro Tools Close All Plugin, Panner, and Mic Pre Windows
-@version 26.1205.1535pre1
+@version 26.1205.1850
 @author hsuanice
 @noindex
 @changelog
-  - New: closes every floating FX window and FX chain window (tracks, master, input / monitoring FX, item takes).
+  - Release: closes every floating FX window and FX chain window (tracks, master, input / monitoring FX, item takes) (tested in REAPER and Pro Tools).
   - Full history: Changelogs/ in the repository (https://github.com/hsuanice/PT2Reaper/tree/master/Changelogs)
 @about
   Replicates Pro Tools: **Close All Plugin, Panner, and Mic Pre Windows**

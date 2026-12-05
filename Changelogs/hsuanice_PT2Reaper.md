@@ -2,6 +2,10 @@
 
 PT2Reaper package
 
+## 26.1205.1850
+
+- Release: Pro Tools window keys (tested in REAPER and Pro Tools).
+
 ## 26.1205.1535pre1
 
 - New: Pro Tools window keys - Mix/Edit, Transport, Session Setup, Big Counter, Memory Locations, Video, Workspace, Close All Plugin Windows, Hide All Floating Windows.

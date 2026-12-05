@@ -1,10 +1,10 @@
 --[[
 @description hsuanice_Pro Tools Big Counter
-@version 26.1205.1535pre1
+@version 26.1205.1850
 @author hsuanice
 @noindex
 @changelog
-  - New: shows or hides the Big Clock (REAPER action 40378).
+  - Release: shows or hides the Big Clock (REAPER action 40378) (tested in REAPER and Pro Tools).
   - Full history: Changelogs/ in the repository (https://github.com/hsuanice/PT2Reaper/tree/master/Changelogs)
 @about
   Replicates Pro Tools: **Big Counter**

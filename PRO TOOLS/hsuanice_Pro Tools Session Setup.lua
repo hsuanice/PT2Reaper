@@ -1,10 +1,10 @@
 --[[
 @description hsuanice_Pro Tools Session Setup
-@version 26.1205.1535pre1
+@version 26.1205.1850
 @author hsuanice
 @noindex
 @changelog
-  - New: opens Project Settings (REAPER action 40021).
+  - Release: opens Project Settings (REAPER action 40021) (tested in REAPER and Pro Tools).
   - Full history: Changelogs/ in the repository (https://github.com/hsuanice/PT2Reaper/tree/master/Changelogs)
 @about
   Replicates Pro Tools: **Session Setup**
