@@ -1,6 +1,6 @@
 --[[
 @description PT2Reaper - Pro Tools style editing, nudge, fades and QuickPunch for REAPER
-@version 26.1205.1903pre1
+@version 26.1205.1920pre1
 @author hsuanice
 @metapackage
 @provides
@@ -9,6 +9,7 @@
   [main] hsuanice_PT_Transient Settings.lua
   [main] hsuanice_Pro Tools Apply Next Fade Shape.lua
   [main] hsuanice_Pro Tools Apply Previous Fade Shape.lua
+  [main] hsuanice_Pro Tools Background Helper.lua
   [main] hsuanice_Pro Tools Big Counter.lua
   [main] hsuanice_Pro Tools Change Edit to Match Timeline - End.lua
   [main] hsuanice_Pro Tools Change Edit to Match Timeline - Start.lua
@@ -184,7 +185,7 @@
   [nomain] hsuanice_PT_Transport.lua
   [nomain] hsuanice_PT_Trim.lua
 @changelog
-  - Fix: Hide All Floating Windows gives the focus back to the main window after showing.
+  - New: Hide All Floating Windows toggles every floating window except mixer and video, also while an FX window has the focus (Pro Tools Background Helper).
   - Full history: Changelogs/ in the repository (https://github.com/hsuanice/PT2Reaper/tree/master/Changelogs)
 @about
   # PT2Reaper

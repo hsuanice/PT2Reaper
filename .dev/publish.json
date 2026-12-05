@@ -162,7 +162,8 @@
   "hsuanice_Pro Tools Video Window.lua",
   "hsuanice_Pro Tools Session Workspace.lua",
   "hsuanice_Pro Tools Close All Plugin, Panner, and Mic Pre Windows.lua",
-  "hsuanice_Pro Tools Hide All Floating Windows.lua"
+  "hsuanice_Pro Tools Hide All Floating Windows.lua",
+  "hsuanice_Pro Tools Background Helper.lua"
  ],
  "libs": [
   "hsuanice_PT_Counters Details.lua",

@@ -1,30 +1,35 @@
 --[[
 @description hsuanice_Pro Tools Hide All Floating Windows
-@version 26.1205.1903pre1
+@version 26.1205.1920pre1
 @author hsuanice
 @noindex
 @changelog
   - Fix: own toggle that looks at the windows really open on every press (REAPER's "Toggle show all floating windows" could close only one window right after showing them again).
   - Fix: every hidden window is remembered (not only the last one), so toggling never loses windows.
   - Fix: windows in a docker (docked in the main window or in a floating docker) are never touched.
-  - Fix: after showing the windows again, the keyboard focus goes back to the main window, so the next press is not caught by the last FX window opened.
+  - Fix: after showing the windows again, the keyboard focus goes back to the main window.
+  - New: every floating window is toggled (script windows too), except the mixer and the video window.
+  - New: works while an FX window has the keyboard focus (the Pro Tools Background Helper catches the key there).
   - Full history: Changelogs/ in the repository (https://github.com/hsuanice/PT2Reaper/tree/master/Changelogs)
 @about
   Replicates Pro Tools: **Hide All Floating Windows**
   (PT key: Command+Option+Control+W)
 
   Every press looks at what is really open:
-  - something open -> it is remembered and hidden: floating FX windows and FX chain windows
-    (tracks, master, input / monitoring FX, item takes), and the Transport, Big Clock,
-    Region/Marker Manager, Media Explorer and Video window only when they are free floating
-    windows (in no docker);
+  - something open -> it is remembered and hidden;
   - nothing open -> the remembered windows come back.
-  Windows opened while others are hidden are added to the hidden ones. The mixer and docked
-  windows (in any docker) are never touched (the Pro Tools Mix and Edit windows are not floating windows).
-  Without js_ReaScriptAPI only the FX windows are hidden (floating and docked windows cannot
-  be told apart). The toolbar button is lit while windows are hidden.
-  After showing the windows again the keyboard focus goes back to the main window: a focused
-  FX window takes the key itself (it closes only itself and this script does not run).
+  Toggled: every floating window - FX windows and FX chain windows (tracks, master, input /
+  monitoring FX, item takes), REAPER windows (Transport, Big Clock, Region/Marker Manager,
+  Media Explorer, Actions...) and script windows. Never touched: the mixer, the video window
+  and everything in a docker (docked in the main window or in a floating docker).
+  Windows opened while others are hidden are added to the hidden ones. After showing them
+  again the keyboard focus goes back to the main window. The toolbar button is lit while
+  windows are hidden.
+
+  An FX window with the keyboard focus takes the key itself (it closes only itself and this
+  script does not run). The Pro Tools Background Helper (started by this script, and at every
+  REAPER start after that) catches the key there and runs this toggle with that window too.
+  Needs js_ReaScriptAPI for everything except the FX windows.
 
   - Tags : Window, FX
   Built with AI: written with Claude Code (Anthropic); designed and tested by hsuanice.
@@ -35,16 +40,23 @@
 local r = reaper
 local NS, KEY = 'hsuanice_PT_Windows', 'hidden'
 local REC = 0x1000000 -- input FX index offset (master track: monitoring FX)
+local DIR = debug.getinfo(1, 'S').source:match('^@(.*[/\\])') or ''
+local HELPER = DIR .. 'hsuanice_Pro Tools Background Helper.lua'
 
--- REAPER windows: show/hide action and window title
+-- set by the Background Helper when it runs this toggle (the key went to an FX window)
+local extra, from_helper = PT2R_EXTRA_OPEN, PT2R_HIDE_CMD
+PT2R_EXTRA_OPEN, PT2R_HIDE_CMD = nil, nil
+
+-- REAPER windows hidden with their own show/hide action (keeps REAPER's state right)
 local NATIVE = {
   { 40259, 'Transport' },
   { 40378, 'Big Clock' },
   { 40378, 'Big Clock Plus' },
   { 40326, 'Region/Marker Manager' },
   { 50124, 'Media Explorer' },
-  { 50125, 'Video Window' },
 }
+-- never touched (Pro Tools: the Mix window is not a floating window; video stays)
+local KEEP = { ['Mixer'] = true, ['Video Window'] = true, ['Video'] = true }
 
 local function take_guid(take) return select(2, r.GetSetMediaItemTakeInfo_String(take, 'GUID', '', false)) end
 
@@ -63,23 +75,57 @@ local function each_take(fn)
   end
 end
 
--- a free floating native window: visible, in no docker and not inside the main window.
--- When in doubt it is treated as docked (never touched); false without js_ReaScriptAPI.
-local function floating(title)
-  if not (r.JS_Window_Find and r.JS_Window_GetParent) then return false end
-  local hwnd = r.JS_Window_Find(title, true)
-  if not hwnd then return false end
-  if r.JS_Window_IsVisible and not r.JS_Window_IsVisible(hwnd) then return false end
-  if r.DockIsChildOfDock(hwnd) ~= -1 then return false end
+local JS = r.JS_Window_Find and r.JS_Window_GetParent and r.JS_Window_ListAllTop and true
+
+-- a window in a docker, or a floating docker holding docked windows
+local function in_docker(hwnd)
+  if r.DockIsChildOfDock(hwnd) ~= -1 then return true end
   local main, p, n = r.GetMainHwnd(), r.JS_Window_GetParent(hwnd), 0
   while p and n < 20 do -- a docker or the main window above it = docked
-    if p == main or r.DockIsChildOfDock(p) ~= -1 then return false end
+    if p == main or r.DockIsChildOfDock(p) ~= -1 then return true end
     p, n = r.JS_Window_GetParent(p), n + 1
   end
-  return true
+  return false
+end
+local function is_docker(hwnd)
+  local ok, list = r.JS_Window_ListAllChild(hwnd)
+  if not ok or not list then return false end
+  for a in list:gmatch('[^,]+') do
+    local c = r.JS_Window_HandleFromAddress(tonumber(a))
+    if c and r.DockIsChildOfDock(c) ~= -1 then return true end
+  end
+  return false
 end
 
--- what is open now, as entries "kind|guid|index"
+-- a free floating native window: visible, in no docker. In doubt: docked (never touched).
+local function floating(title)
+  if not JS then return false end
+  local hwnd = r.JS_Window_Find(title, true)
+  if not hwnd or not r.JS_Window_IsVisible(hwnd) then return false end
+  return not in_docker(hwnd)
+end
+
+-- other visible top-level windows (after the FX and REAPER windows are hidden)
+local function other_windows(add)
+  if not JS then return end
+  local main = r.GetMainHwnd()
+  local ok, list = r.JS_Window_ListAllTop()
+  if not ok or not list then return end
+  for a in list:gmatch('[^,]+') do
+    local addr = tonumber(a)
+    local h = addr and r.JS_Window_HandleFromAddress(addr)
+    if h and h ~= main and r.JS_Window_IsVisible(h) then
+      local title = r.JS_Window_GetTitle(h) or ''
+      local _, w, hh = r.JS_Window_GetClientSize(h)
+      if title ~= '' and not KEEP[title] and (w or 0) > 0 and (hh or 0) > 0
+        and not in_docker(h) and not is_docker(h) then
+        add('W', string.format('%.0f', addr), 0)
+      end
+    end
+  end
+end
+
+-- the FX and REAPER windows open now, as entries "kind|id|index"
 local function open_now()
   local list = {}
   local function add(...) list[#list + 1] = table.concat({ ... }, '|') end
@@ -113,7 +159,7 @@ local function open_now()
   return list
 end
 
--- show (1) or hide (0) the windows of a list
+-- show (true) or hide (false) the windows of a list
 local function apply(list, show)
   local by = {}
   for _, e in ipairs(list) do
@@ -127,6 +173,9 @@ local function apply(list, show)
     if e.kind == 'N' then
       local id = tonumber(e.g)
       if (r.GetToggleCommandState(id) == 1) ~= show then r.Main_OnCommand(id, 0) end
+    elseif e.kind == 'W' and JS then
+      local h = r.JS_Window_HandleFromAddress(tonumber(e.g))
+      if h and r.JS_Window_IsWindow(h) then r.JS_Window_Show(h, show and 'SHOWNA' or 'HIDE') end
     end
   end
   for _, e in ipairs(by) do
@@ -143,28 +192,59 @@ local function split(s)
   for e in (s or ''):gmatch('[^;]+') do t[#t + 1] = e end
   return t
 end
+local function merge(into, list)
+  local seen = {}
+  for _, e in ipairs(into) do seen[e] = true end
+  for _, e in ipairs(list) do if not seen[e] then into[#into + 1] = e; seen[e] = true end end
+  return into
+end
 
-local open = open_now()
+r.SetExtState(NS, 'last_run', string.format('%.3f', r.time_precise()), false)
+local open = merge(open_now(), extra or {})
 local hidden = split(r.GetExtState(NS, KEY))
 local now_hidden
 r.PreventUIRefresh(1)
 if #open > 0 then
   apply(open, false)
-  local seen = {}
-  for _, e in ipairs(hidden) do seen[e] = true end
-  for _, e in ipairs(open) do if not seen[e] then hidden[#hidden + 1] = e end end
-  r.SetExtState(NS, KEY, table.concat(hidden, ';'), false) -- ';': no line breaks in ExtState
+  -- the other windows are looked at once the FX and REAPER windows are gone
+  local others = {}
+  other_windows(function(...) others[#others + 1] = table.concat({ ... }, '|') end)
+  apply(others, false)
+  merge(hidden, merge(open, others))
   now_hidden = true
 else
-  apply(hidden, true)
-  r.DeleteExtState(NS, KEY, false)
-  now_hidden = false
+  local others = {}
+  other_windows(function(...) others[#others + 1] = table.concat({ ... }, '|') end)
+  if #others > 0 then -- only script / other windows open: hide them
+    apply(others, false)
+    merge(hidden, others)
+    now_hidden = true
+  else
+    apply(hidden, true)
+    hidden = {}
+    now_hidden = false
+  end
 end
 r.PreventUIRefresh(-1)
-local _, _, _, cmd = r.get_action_context()
+if #hidden > 0 then
+  r.SetExtState(NS, KEY, table.concat(hidden, ';'), false) -- ';': no line breaks in ExtState
+else
+  r.DeleteExtState(NS, KEY, false)
+end
+local cmd = from_helper
+if not cmd then cmd = select(4, r.get_action_context()) end
 if cmd and cmd ~= 0 then r.SetToggleCommandState(0, cmd, now_hidden and 1 or 0); r.RefreshToolbar2(0, cmd) end
 
--- give the keyboard focus back to the main window once the FX windows have opened
+-- start the Background Helper (it catches this key while an FX window has the focus)
+if not from_helper and r.GetExtState(NS, 'helper_off') ~= '1' and r.file_exists(HELPER) then
+  local hb = tonumber(r.GetExtState(NS, 'helper_hb'))
+  if not (hb and r.time_precise() - hb < 2) then
+    local hc = r.AddRemoveReaScript(true, 0, HELPER, true)
+    if hc and hc ~= 0 then r.Main_OnCommand(hc, 0) end
+  end
+end
+
+-- give the keyboard focus back to the main window once the windows have opened
 local function refocus()
   local main = r.GetMainHwnd()
   if r.JS_Window_SetForeground then r.JS_Window_SetForeground(main) end
