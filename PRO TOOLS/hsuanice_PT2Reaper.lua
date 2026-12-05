@@ -1,6 +1,6 @@
 --[[
 @description PT2Reaper - Pro Tools style editing, nudge, fades and QuickPunch for REAPER
-@version 26.1205.2003pre1
+@version 26.1205.2005pre1
 @author hsuanice
 @metapackage
 @provides
@@ -185,7 +185,7 @@
   [nomain] hsuanice_PT_Transport.lua
   [nomain] hsuanice_PT_Trim.lua
 @changelog
-  - Docs: what to answer if REAPER asks about script instances.
+  - Fix: Background Helper toggles all windows also when the key closes the focused FX window at once.
   - Full history: Changelogs/ in the repository (https://github.com/hsuanice/PT2Reaper/tree/master/Changelogs)
 @about
   # PT2Reaper

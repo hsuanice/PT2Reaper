@@ -2,6 +2,10 @@
 
 PT2Reaper package
 
+## 26.1205.2005pre1
+
+- Fix: Background Helper toggles all windows also when the key closes the focused FX window at once.
+
 ## 26.1205.2003pre1
 
 - Docs: what to answer if REAPER asks about script instances.

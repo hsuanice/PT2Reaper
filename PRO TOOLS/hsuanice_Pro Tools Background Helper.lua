@@ -1,10 +1,11 @@
 --[[
 @description hsuanice_Pro Tools Background Helper
-@version 26.1205.2003pre1
+@version 26.1205.2005pre1
 @author hsuanice
 @noindex
 @changelog
   - New: catches Hide All Floating Windows (Command+Option+Control+W) while an FX window has the keyboard focus.
+  - Fix: also when the key closes the focused FX window at once (it is remembered for 0.5 s), and floating plug-in windows are recognised by their window, parent or title.
   - Fix: no second toggle right after the windows come back (the shortcut's own run is seen up to 0.5 s back; only a real FX window in front counts).
   - Full history: Changelogs/ in the repository (https://github.com/hsuanice/PT2Reaper/tree/master/Changelogs)
 @about
@@ -98,6 +99,15 @@ local function chain_window(fg)
   return t:sub(1, 4) == 'FX: '
 end
 
+-- is fw (an FX floating window) the foreground window fg? (fg itself, its parent, or the same title)
+local function same_window(fw, fg)
+  if not fw then return false end
+  if fw == fg then return true end
+  if r.JS_Window_GetParent and r.JS_Window_GetParent(fw) == fg and fg ~= r.GetMainHwnd() then return true end
+  local a = r.JS_Window_GetTitle and r.JS_Window_GetTitle(fw) or ''
+  return a ~= '' and a == (r.JS_Window_GetTitle and r.JS_Window_GetTitle(fg) or '')
+end
+
 -- the FX window that is the foreground window now, as a Hide All entry (F/C track, f/c take);
 -- nil when the foreground window is not that FX window (mixer, other windows...)
 local function focused_fx(fg)
@@ -107,7 +117,7 @@ local function focused_fx(fg)
   if not tr then return nil end
   if rv & 1 == 1 then
     local g = r.GetTrackGUID(tr)
-    if r.TrackFX_GetFloatingWindow(tr, fx) == fg then return 'F|' .. g .. '|' .. fx end
+    if same_window(r.TrackFX_GetFloatingWindow(tr, fx), fg) then return 'F|' .. g .. '|' .. fx end
     if chain_window(fg) then return 'C|' .. g .. '|' .. fx end
     return nil
   end
@@ -116,13 +126,14 @@ local function focused_fx(fg)
   if not take then return nil end
   local g = select(2, r.GetSetMediaItemTakeInfo_String(take, 'GUID', '', false))
   local i = fx & 0xFFFF
-  if r.TakeFX_GetFloatingWindow(take, i) == fg then return 'f|' .. g .. '|' .. i end
+  if same_window(r.TakeFX_GetFloatingWindow(take, i), fg) then return 'f|' .. g .. '|' .. i end
   if chain_window(fg) then return 'c|' .. g .. '|' .. i end
   return nil
 end
 
 local main = r.GetMainHwnd()
 local last_fg, last_fx, was_down, pending, beat = nil, nil, false, nil, 0
+local left_fx, left_at = nil, 0 -- the FX window that was in front until just now
 
 local function run_hide(entry)
   PT2R_EXTRA_OPEN = { entry }
@@ -139,6 +150,8 @@ local function loop()
   -- which FX window has the focus (looked up only when the foreground window changes)
   local fg = r.JS_Window_GetForeground()
   if fg ~= last_fg then
+    -- the key closes the focused FX window at once: remember it for a moment
+    if last_fx then left_fx, left_at = last_fx, now end
     last_fg = fg
     last_fx = (fg and fg ~= main) and focused_fx(fg) or nil
   end
@@ -146,14 +159,15 @@ local function loop()
   -- the key went to an FX window: run the toggle unless the shortcut itself ran
   local keys = r.JS_VKeys_GetState(-2) -- held, pressed in the last 2 s
   local down = keys and keys:byte(VK_W) ~= 0 and r.JS_Mouse_GetState(MODS) == WANT
-  if down and not was_down and last_fx then pending = { entry = last_fx, at = now } end
+  local fx_now = last_fx or (left_fx and now - left_at < 0.5 and left_fx) or nil
+  if down and not was_down and fx_now then pending = { entry = fx_now, at = now } end
   was_down = down
   if pending and now - pending.at > 0.15 then
     local ran = tonumber(r.GetExtState(NS, 'last_run'))
     -- the shortcut ran around this press (before the helper saw the key, or just after)
     if not (ran and ran >= pending.at - 0.5) then run_hide(pending.entry) end
     pending = nil
-    last_fg, last_fx = nil, nil
+    last_fg, last_fx, left_fx = nil, nil, nil
   end
   r.defer(loop)
 end
