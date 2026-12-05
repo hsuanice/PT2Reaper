@@ -2,6 +2,10 @@
 
 PT2Reaper package
 
+## 26.1205.1950pre1
+
+- Fix: Background Helper no longer hides the windows again right after showing them.
+
 ## 26.1205.1920pre1
 
 - New: Hide All Floating Windows toggles every floating window except mixer and video, also while an FX window has the focus (Pro Tools Background Helper).

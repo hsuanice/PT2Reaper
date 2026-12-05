@@ -1,10 +1,11 @@
 --[[
 @description hsuanice_Pro Tools Background Helper
-@version 26.1205.1920pre1
+@version 26.1205.1950pre1
 @author hsuanice
 @noindex
 @changelog
   - New: catches Hide All Floating Windows (Command+Option+Control+W) while an FX window has the keyboard focus.
+  - Fix: no second toggle right after the windows come back (the shortcut's own run is seen up to 0.5 s back; only a real FX window in front counts).
   - Full history: Changelogs/ in the repository (https://github.com/hsuanice/PT2Reaper/tree/master/Changelogs)
 @about
   Background helper of PT2Reaper (a light defer script, no window).
@@ -88,7 +89,14 @@ r.DeleteExtState(NS, 'helper_off', true)
 add_startup()
 if cmd and cmd ~= 0 then r.SetToggleCommandState(sec, cmd, 1); r.RefreshToolbar2(sec, cmd) end
 
--- the FX window that has the focus now, as a Hide All entry (F/C track, f/c take)
+-- an FX chain window (its title: "FX: Track 1 ...", "FX: Item ...")
+local function chain_window(fg)
+  local t = r.JS_Window_GetTitle and r.JS_Window_GetTitle(fg) or ''
+  return t:sub(1, 4) == 'FX: '
+end
+
+-- the FX window that is the foreground window now, as a Hide All entry (F/C track, f/c take);
+-- nil when the foreground window is not that FX window (mixer, other windows...)
 local function focused_fx(fg)
   local rv, tnum, inum, fx = r.GetFocusedFX2()
   if not rv or rv & 4 ~= 0 or rv & 3 == 0 then return nil end
@@ -97,7 +105,8 @@ local function focused_fx(fg)
   if rv & 1 == 1 then
     local g = r.GetTrackGUID(tr)
     if r.TrackFX_GetFloatingWindow(tr, fx) == fg then return 'F|' .. g .. '|' .. fx end
-    return 'C|' .. g .. '|' .. fx
+    if chain_window(fg) then return 'C|' .. g .. '|' .. fx end
+    return nil
   end
   local item = r.GetTrackMediaItem(tr, inum)
   local take = item and r.GetTake(item, fx >> 16)
@@ -105,7 +114,8 @@ local function focused_fx(fg)
   local g = select(2, r.GetSetMediaItemTakeInfo_String(take, 'GUID', '', false))
   local i = fx & 0xFFFF
   if r.TakeFX_GetFloatingWindow(take, i) == fg then return 'f|' .. g .. '|' .. i end
-  return 'c|' .. g .. '|' .. i
+  if chain_window(fg) then return 'c|' .. g .. '|' .. i end
+  return nil
 end
 
 local main = r.GetMainHwnd()
@@ -137,7 +147,8 @@ local function loop()
   was_down = down
   if pending and now - pending.at > 0.15 then
     local ran = tonumber(r.GetExtState(NS, 'last_run'))
-    if not (ran and ran >= pending.at - 0.05) then run_hide(pending.entry) end
+    -- the shortcut ran around this press (before the helper saw the key, or just after)
+    if not (ran and ran >= pending.at - 0.5) then run_hide(pending.entry) end
     pending = nil
     last_fg, last_fx = nil, nil
   end

@@ -1,6 +1,6 @@
 --[[
 @description PT2Reaper - Pro Tools style editing, nudge, fades and QuickPunch for REAPER
-@version 26.1205.1920pre1
+@version 26.1205.1950pre1
 @author hsuanice
 @metapackage
 @provides
@@ -185,7 +185,7 @@
   [nomain] hsuanice_PT_Transport.lua
   [nomain] hsuanice_PT_Trim.lua
 @changelog
-  - New: Hide All Floating Windows toggles every floating window except mixer and video, also while an FX window has the focus (Pro Tools Background Helper).
+  - Fix: Background Helper no longer hides the windows again right after showing them.
   - Full history: Changelogs/ in the repository (https://github.com/hsuanice/PT2Reaper/tree/master/Changelogs)
 @about
   # PT2Reaper
