@@ -153,7 +153,16 @@
   "hsuanice_Pro Tools Zoom To Show All.lua",
   "hsuanice_Pro Tools Horizontal Zoom to Show All.lua",
   "hsuanice_Pro Tools Fit Track Size To Window.lua",
-  "hsuanice_Pro Tools Toggle Auto Input Monitor Mode.lua"
+  "hsuanice_Pro Tools Toggle Auto Input Monitor Mode.lua",
+  "hsuanice_Pro Tools Toggle Mix and Edit Windows.lua",
+  "hsuanice_Pro Tools Transport Window.lua",
+  "hsuanice_Pro Tools Session Setup.lua",
+  "hsuanice_Pro Tools Big Counter.lua",
+  "hsuanice_Pro Tools Memory Locations.lua",
+  "hsuanice_Pro Tools Video Window.lua",
+  "hsuanice_Pro Tools Session Workspace.lua",
+  "hsuanice_Pro Tools Close All Plugin, Panner, and Mic Pre Windows.lua",
+  "hsuanice_Pro Tools Hide All Floating Windows.lua"
  ],
  "libs": [
   "hsuanice_PT_Counters Details.lua",
@@ -313,6 +322,15 @@
   "hsuanice_Pro Tools Zoom To Show All.lua": "Opt+A",
   "hsuanice_Pro Tools Horizontal Zoom to Show All.lua": "Cmd+Control+[, Opt+Control+A",
   "hsuanice_Pro Tools Fit Track Size To Window.lua": "Cmd+Control+Up Arrow, Cmd+Control+Down Arrow",
-  "hsuanice_Pro Tools Toggle Auto Input Monitor Mode.lua": "Opt+K"
+  "hsuanice_Pro Tools Toggle Auto Input Monitor Mode.lua": "Opt+K",
+  "hsuanice_Pro Tools Toggle Mix and Edit Windows.lua": "Cmd+=",
+  "hsuanice_Pro Tools Transport Window.lua": "Cmd+NumPad 1",
+  "hsuanice_Pro Tools Session Setup.lua": "Cmd+NumPad 2",
+  "hsuanice_Pro Tools Big Counter.lua": "Cmd+NumPad 3",
+  "hsuanice_Pro Tools Memory Locations.lua": "Cmd+NumPad 5",
+  "hsuanice_Pro Tools Video Window.lua": "Cmd+NumPad 9",
+  "hsuanice_Pro Tools Session Workspace.lua": "Opt+O",
+  "hsuanice_Pro Tools Close All Plugin, Panner, and Mic Pre Windows.lua": "Cmd+Opt+W",
+  "hsuanice_Pro Tools Hide All Floating Windows.lua": "Cmd+Opt+Control+W"
  }
 }

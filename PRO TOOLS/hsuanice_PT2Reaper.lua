@@ -1,6 +1,6 @@
 --[[
 @description PT2Reaper - Pro Tools style editing, nudge, fades and QuickPunch for REAPER
-@version 26.1205.1230
+@version 26.1205.1535pre1
 @author hsuanice
 @metapackage
 @provides
@@ -9,6 +9,7 @@
   [main] hsuanice_PT_Transient Settings.lua
   [main] hsuanice_Pro Tools Apply Next Fade Shape.lua
   [main] hsuanice_Pro Tools Apply Previous Fade Shape.lua
+  [main] hsuanice_Pro Tools Big Counter.lua
   [main] hsuanice_Pro Tools Change Edit to Match Timeline - End.lua
   [main] hsuanice_Pro Tools Change Edit to Match Timeline - Start.lua
   [main] hsuanice_Pro Tools Change Edit to Match Timeline.lua
@@ -18,6 +19,7 @@
   [main] hsuanice_Pro Tools Clear All Soloed Tracks.lua
   [main] hsuanice_Pro Tools Clear.lua
   [main] hsuanice_Pro Tools Click Timeline Ruler.lua
+  [main] hsuanice_Pro Tools Close All Plugin, Panner, and Mic Pre Windows.lua
   [main] hsuanice_Pro Tools Consolidate Selection.lua
   [main] hsuanice_Pro Tools Copy and Move Clip End To Current TC.lua
   [main] hsuanice_Pro Tools Copy and Move Clip End To Play Position.lua
@@ -47,6 +49,7 @@
   [main] hsuanice_Pro Tools Group Clips.lua
   [main] hsuanice_Pro Tools Halve Edit Selection.lua
   [main] hsuanice_Pro Tools Heal Separation.lua
+  [main] hsuanice_Pro Tools Hide All Floating Windows.lua
   [main] hsuanice_Pro Tools Horizontal Zoom to Show All.lua
   [main] hsuanice_Pro Tools Identify Sync Point.lua
   [main] hsuanice_Pro Tools Increase Grid Value.lua
@@ -56,6 +59,7 @@
   [main] hsuanice_Pro Tools Link Timeline and Edit Selection.lua
   [main] hsuanice_Pro Tools Link Track And Edit Selection.lua
   [main] hsuanice_Pro Tools Loop Clips.lua
+  [main] hsuanice_Pro Tools Memory Locations.lua
   [main] hsuanice_Pro Tools Mouse - Double-Click Selects Gap Between Clips.lua
   [main] hsuanice_Pro Tools Mouse - Shift-Click Extends Edit Selection.lua
   [main] hsuanice_Pro Tools Mouse - Shift-Double-Click Extends Edit Selection Over Gap.lua
@@ -130,6 +134,8 @@
   [main] hsuanice_Pro Tools Separate Clip At Selection.lua
   [main] hsuanice_Pro Tools Separate Clip At Transients.lua
   [main] hsuanice_Pro Tools Separate Clip On Grid.lua
+  [main] hsuanice_Pro Tools Session Setup.lua
+  [main] hsuanice_Pro Tools Session Workspace.lua
   [main] hsuanice_Pro Tools Shrink Edit Selection To Next Edit.lua
   [main] hsuanice_Pro Tools Shrink Edit Selection To Previous Edit.lua
   [main] hsuanice_Pro Tools Shuffle Mode.lua
@@ -142,6 +148,8 @@
   [main] hsuanice_Pro Tools Tab to Transient.lua
   [main] hsuanice_Pro Tools Time Lock Clip.lua
   [main] hsuanice_Pro Tools Toggle Auto Input Monitor Mode.lua
+  [main] hsuanice_Pro Tools Toggle Mix and Edit Windows.lua
+  [main] hsuanice_Pro Tools Transport Window.lua
   [main] hsuanice_Pro Tools Trim Clip End To Cursor.lua
   [main] hsuanice_Pro Tools Trim Clip End to Fill Selection.lua
   [main] hsuanice_Pro Tools Trim Clip Start To Cursor.lua
@@ -154,6 +162,7 @@
   [main] hsuanice_Pro Tools Undo.lua
   [main] hsuanice_Pro Tools Ungroup Clips.lua
   [main] hsuanice_Pro Tools Unloop Clips.lua
+  [main] hsuanice_Pro Tools Video Window.lua
   [main] hsuanice_Pro Tools Zoom To Fit Horizontal Selection.lua
   [main] hsuanice_Pro Tools Zoom To Fit Selection.lua
   [main] hsuanice_Pro Tools Zoom To Show All.lua
@@ -175,7 +184,7 @@
   [nomain] hsuanice_PT_Transport.lua
   [nomain] hsuanice_PT_Trim.lua
 @changelog
-  - Release: Zoom To Show All (resets the waveform zoom) and Horizontal Zoom to Show All (keeps it) (tested in REAPER and Pro Tools).
+  - New: Pro Tools window keys - Mix/Edit, Transport, Session Setup, Big Counter, Memory Locations, Video, Workspace, Close All Plugin Windows, Hide All Floating Windows.
   - Full history: Changelogs/ in the repository (https://github.com/hsuanice/PT2Reaper/tree/master/Changelogs)
 @about
   # PT2Reaper
@@ -212,6 +221,7 @@
   ## Suggested shortcuts (Pro Tools keys)
   - Apply Next Fade Shape: Opt+Control+Right
   - Apply Previous Fade Shape: Opt+Control+Left
+  - Big Counter: Cmd+NumPad 3
   - Change Edit to Match Timeline - End: Cmd+Shift+Control+0
   - Change Edit to Match Timeline - Start: Opt+Shift+Control+0
   - Change Edit to Match Timeline: Control+0, 0
@@ -219,6 +229,7 @@
   - Change Timeline to Match Edit - Start: Opt+Shift+Control+O
   - Change Timeline to Match Edit: Control+O, O
   - Clear: Cmd+B
+  - Close All Plugin, Panner, and Mic Pre Windows: Cmd+Opt+W
   - Consolidate Selection: Opt+#, Opt+Shift+NumPad 3
   - Copy and Move Clip End To Current TC: Opt+Control+I
   - Copy and Move Clip End To Play Position: Opt+Control+K
@@ -245,6 +256,7 @@
   - Group Clips: Cmd+Opt+G
   - Halve Edit Selection: Cmd+Opt+Shift+Control+L
   - Heal Separation: Cmd+H
+  - Hide All Floating Windows: Cmd+Opt+Control+W
   - Horizontal Zoom to Show All: Cmd+Control+[, Opt+Control+A
   - Identify Sync Point: Cmd+,
   - Increase Grid Value: +, Opt+Control+NumPad +
@@ -254,6 +266,7 @@
   - Link Timeline and Edit Selection: Shift+NumPad /, ?
   - Link Track And Edit Selection: Shift+T
   - Loop Clips: Cmd+Opt+L
+  - Memory Locations: Cmd+NumPad 5
   - Mouse - Double-Click Selects Gap Between Clips: Mouse: double-click empty track space
   - Mouse - Shift-Click Extends Edit Selection: Mouse: Shift+click
   - Mouse - Shift-Double-Click Extends Edit Selection Over Gap: Mouse: Shift+double-click empty track space
@@ -326,6 +339,8 @@
   - Save: Cmd+S
   - Select All: Cmd+A
   - Separate Clip At Selection: B, Control+B, Cmd+E
+  - Session Setup: Cmd+NumPad 2
+  - Session Workspace: Opt+O
   - Shrink Edit Selection To Next Edit: Cmd+Opt+Shift+L
   - Shrink Edit Selection To Previous Edit: Cmd+Opt+"
   - Shuffle Mode: Opt+1, F1
@@ -338,6 +353,8 @@
   - Tab to Transient: Cmd+Opt+Tab
   - Time Lock Clip: Opt+Control+L
   - Toggle Auto Input Monitor Mode: Opt+K
+  - Toggle Mix and Edit Windows: Cmd+=
+  - Transport Window: Cmd+NumPad 1
   - Trim Clip End To Cursor: Opt+*, Opt+Shift+NumPad 8, S, Control+S
   - Trim Clip Start To Cursor: Opt+&, A, Control+A, Opt+Shift+NumPad 7
   - Trim Clip To File Boundaries: Cmd+Control+T
@@ -346,6 +363,7 @@
   - Trim Clips Start To File Start: Cmd+Control+R
   - Undo: Z, Control+Z, Cmd+Z
   - Ungroup Clips: Cmd+Opt+U
+  - Video Window: Cmd+NumPad 9
   - Zoom To Fit Horizontal Selection: Cmd+F5, Cmd+Control+], Opt+Control+F
   - Zoom To Fit Selection: Opt+F
   - Zoom To Show All: Opt+A
