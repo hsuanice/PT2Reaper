@@ -2,6 +2,10 @@
 
 PT2Reaper package
 
+## 26.1205.1858pre1
+
+- Fix: Hide All Floating Windows remembers every window and never touches docked ones.
+
 ## 26.1205.1851pre1
 
 - Fix: Hide All Floating Windows is an own toggle by the windows really open.

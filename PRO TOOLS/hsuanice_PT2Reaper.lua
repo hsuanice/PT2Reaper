@@ -1,6 +1,6 @@
 --[[
 @description PT2Reaper - Pro Tools style editing, nudge, fades and QuickPunch for REAPER
-@version 26.1205.1851pre1
+@version 26.1205.1858pre1
 @author hsuanice
 @metapackage
 @provides
@@ -184,7 +184,7 @@
   [nomain] hsuanice_PT_Transport.lua
   [nomain] hsuanice_PT_Trim.lua
 @changelog
-  - Fix: Hide All Floating Windows is an own toggle by the windows really open.
+  - Fix: Hide All Floating Windows remembers every window and never touches docked ones.
   - Full history: Changelogs/ in the repository (https://github.com/hsuanice/PT2Reaper/tree/master/Changelogs)
 @about
   # PT2Reaper
