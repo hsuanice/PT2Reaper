@@ -2,6 +2,10 @@
 
 PT2Reaper package
 
+## 26.1205.1230
+
+- Release: Zoom To Show All (resets the waveform zoom) and Horizontal Zoom to Show All (keeps it) (tested in REAPER and Pro Tools).
+
 ## 26.1205.1227pre1
 
 - Zoom To Show All also resets the waveform zoom (Pro Tools); Horizontal Zoom to Show All keeps it.

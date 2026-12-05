@@ -1,10 +1,10 @@
 --[[
 @description hsuanice_Pro Tools Zoom To Show All
-@version 26.1205.1227pre1
+@version 26.1205.1230
 @author hsuanice
 @noindex
 @changelog
-  - Also resets the waveform zoom (Pro Tools); Horizontal Zoom to Show All does not.
+  - Release: zooms horizontally to the whole session and resets the waveform zoom (tested in REAPER and Pro Tools).
   - Full history: Changelogs/ in the repository (https://github.com/hsuanice/PT2Reaper/tree/master/Changelogs)
 @about
   Replicates Pro Tools: **Zoom To Show All**
