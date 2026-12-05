@@ -2,6 +2,10 @@
 
 PT2Reaper package
 
+## 26.1205.1851pre1
+
+- Fix: Hide All Floating Windows is an own toggle by the windows really open.
+
 ## 26.1205.1850
 
 - Release: Pro Tools window keys (tested in REAPER and Pro Tools).
